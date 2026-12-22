@@ -8,7 +8,6 @@ tags:
 aliases:
   - Git Reset, Remove, and Log
   - Module 02 Part 2
-created: 2026-12-23
 ---
 
 # Module 02 (Part 2): `git reset`, `git rm`, `git log`, and `git --help`
