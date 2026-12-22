@@ -9,7 +9,6 @@ tags:
 aliases:
   - Git Branching and Merge Conflicts
   - Module 03 Branching and Merging
-created: 2026-12-23
 ---
 
 # Module 03: Branching, Merging, Merge Conflicts & Time Travel
