@@ -99,7 +99,44 @@ git rebase --abort
 
 ---
 
-## 5. Quick Command Reference
+## 5. Emergency Recovery & Time Travel (`git reflog`)
+
+**THEORY:**
+`git log` and `git reflog` answer two completely different questions:
+
+| Command | What It Shows | Shared on GitHub? | Shows Commits Lost to `git reset --hard`? |
+|---|---|---|---|
+| `git log --oneline` | The commit history reachable from your current branch | Yes (when pushed) | **No** — dropped commits disappear |
+| `git reflog` | Local history of every position `HEAD` has pointed to (commits, checkouts, resets, rebases) | **No** (local to your laptop only) | **Yes** — kept locally (~90 days by default) |
+
+### Scenario 1: Rescuing Commits After an Accidental `git reset --hard`
+
+```bash
+# 1. Inspect every recent HEAD movement (newest at top: HEAD@{0}, HEAD@{1}, ...)
+git reflog
+# Example output:
+# a1b2c3d HEAD@{0}: reset: moving to HEAD~3
+# f9e8d7c HEAD@{1}: commit: feat: finish model pipeline   <-- the "lost" commit!
+
+# 2. Jump right back to the commit before the bad reset (use commit hash OR HEAD@{n})
+git reset --hard f9e8d7c
+# OR: git reset --hard HEAD@{1}
+```
+
+### Scenario 2: Recovering a Single Deleted File From 10 Commits Ago
+
+You have two options:
+
+1. **Safest & cleanest (recommended):** Pull only that file from the older commit without touching the rest of your branch:
+   ```bash
+   git log --oneline -- deleted_file.py                  # Find the last commit that had the file
+   git restore --source=<commit_id> deleted_file.py      # Restore just that file into your working dir
+   git add deleted_file.py
+   git commit -m "fix: restore deleted_file.py from <commit_id>"
+   ```
+2. **Temporary branch jump (via `reflog`):** If you jump backward with `git reset --hard HEAD~10` to inspect or copy an old file, you can return to your latest commit afterward using `git reflog` + `git reset --hard <latest_commit_id>`. *(Warning: any uncommitted edits are wiped by `--hard`, so commit or `git stash` first.)*
+
+## 6. Quick Command Reference
 
 | Command | What It Does |
 |---|---|

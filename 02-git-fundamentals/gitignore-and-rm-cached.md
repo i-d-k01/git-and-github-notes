@@ -83,3 +83,53 @@ git log --oneline --graph   # Visual ASCII branch/merge tree in terminal
 git --help                  # Lists common Git commands
 git <command> --help        # Opens the full manual for any command (e.g., `git reset --help`)
 ```
+---
+
+## 4. Ignoring Files (`.gitignore`) & Tracking Empty Folders (`.gitkeep`)
+
+**THEORY:**
+Every real project contains files you must **never** push to GitHub—such as API keys and database passwords (`.env`), virtual environments (`.venv/`), cached bytecode (`__pycache__/`), raw datasets (`*.csv`, `*.db`), and macOS junk (`.DS_Store`). Instead of manually naming every safe file in `git add`, list patterns to exclude inside a `.gitignore` file.
+
+### Rules for `.gitignore`
+1. **Placement:** Put `.gitignore` at the **root of your repository** (same folder level as `.git/`) so its rules apply to the entire project. *(Subfolders can also have their own `.gitignore` for folder-specific rules.)*
+2. **Commit it once:** Git applies `.gitignore` rules immediately upon saving. Stage and commit `.gitignore` like any normal file so anyone cloning your repo gets the same rules.
+3. **Already-tracked files are NOT auto-ignored:** If you accidentally committed `.env` *before* adding `.env` to `.gitignore`, Git will keep tracking it until you untrack it:
+   ```bash
+   echo ".env" >> .gitignore
+   git rm --cached .env
+   git add .gitignore
+   git commit -m "chore: ignore and untrack .env"
+   ```
+
+### Example `.gitignore` for Python / ML Projects on macOS
+
+```gitignore
+# Environment & secrets
+.env
+.venv/
+
+# Python caches
+__pycache__/
+*.pyc
+
+# macOS & editor clutter
+.DS_Store
+.vscode/
+
+# Large local data & databases
+data/raw/
+*.db
+```
+
+### Tracking Empty Folders with `.gitkeep`
+Git tracks **files**, never directories—a folder containing only empty subfolders is still completely ignored by Git. If you want an empty folder (like `data/raw/` or `logs/`) to appear on GitHub, place an empty placeholder file named `.gitkeep` inside it:
+
+```bash
+mkdir -p data/raw
+touch data/raw/.gitkeep
+git add data/raw/.gitkeep
+git commit -m "chore: keep empty data/raw directory structure"
+```
+
+> [!note] `.gitkeep` Is a Convention
+> Git has no special built-in feature called `.gitkeep`—any hidden file makes a folder non-empty. Developers use `.gitkeep` by convention so teammates instantly know why the empty file exists.
