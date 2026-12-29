@@ -156,3 +156,118 @@ When you check out a raw commit hash instead of a branch name, Git prints **`You
 | `git merge --abort` | Cancels an in-progress conflicted merge and restores the pre-merge state. |
 | `git checkout <commit_id>` | Temporarily inspects an old commit (enters `detached HEAD` state). |
 | `git --help` / `git <cmd> --help` | Displays Git help documentation in the terminal. |
+
+---
+tags:
+  - git
+  - github
+  - git-tags
+  - versioning
+  - releases
+  - week-4
+aliases:
+  - Git Tags and Releases
+  - Semantic Versioning in Git
+---
+
+# Git Tags & Release Versioning
+
+## 1. What Is a Git Tag?
+
+**THEORY:**
+A **Git tag** is an immovable pointer pinned to a specific commit in your repository's history.
+
+* **Branch vs. Tag:** A **branch** moves forward automatically with every new commit. A **tag** stays permanently locked to one snapshot (e.g., `v1.0.0`, `v1.2.3`) so you or users can always jump back to an exact release.
+* **GitHub Releases:** Pushing a tag to GitHub makes that version appear under **Releases / Tags**, where you can attach changelogs and downloadable source archives or binaries.
+
+---
+
+## 2. Lightweight vs. Annotated Tags
+
+| Feature | Lightweight Tag | Annotated Tag (Standard for Releases) |
+|---|---|---|
+| **Command** | `git tag v1.0.0` | `git tag -a v1.0.0 -m "Release v1.0.0"` |
+| **Storage** | Simple reference to a commit SHA | Full Git object in `.git/` |
+| **Metadata** | None | Tagger name, email, date, message, optional GPG signature |
+| **Best Use** | Private, temporary local bookmarks | Public releases, GitHub Releases, team/open-source repos |
+
+> [!tip] Semantic Versioning (`vMAJOR.MINOR.PATCH`)
+> Follow **SemVer** when naming release tags:
+> * **MAJOR (`v2.0.0`):** Breaking API/interface changes
+> * **MINOR (`v1.1.0`):** New backward-compatible features
+> * **PATCH (`v1.0.1`):** Backward-compatible bug fixes
+
+---
+
+## 3. Essential Tagging Commands
+
+### Creating & Inspecting Tags
+```bash
+# Annotated tag on current commit (HEAD) — recommended
+git tag -a v1.0.0 -m "feat: initial stable release"
+
+# Lightweight tag on current commit
+git tag v1.0.0-light
+
+# Tag a past commit (find hash via `git log --oneline`)
+git tag -a v0.9.0 a1b2c3d -m "beta: first working prototype"
+
+# List all tags / filter by wildcard pattern
+git tag
+git tag -l "v1.*"
+
+# View tag metadata and the commit it points to
+git show v1.0.0
+```
+
+### Pushing Tags to GitHub
+> [!warning] `git push` Does NOT Push Tags!
+> Standard `git push` only pushes branch commits. You must explicitly push tags to GitHub.
+
+```bash
+git push origin v1.0.0        # Push ONE specific tag (safest)
+git push origin --tags        # Push ALL local tags not yet on GitHub
+```
+
+### Deleting & Moving Tags
+```bash
+# Delete locally
+git tag -d v1.0.0
+
+# Delete from GitHub (remote)
+git push origin --delete v1.0.0
+
+# Force-move an existing tag to a new commit (avoid after public release)
+git tag -fa v1.0.0 -m "re-tagged release"
+git push origin v1.0.0 --force
+```
+
+### Checking Out a Tag (Time Travel & Hotfixes)
+```bash
+# Inspect exact code at v1.0.0 (enters 'detached HEAD' state — read-only)
+git checkout v1.0.0
+
+# Return to latest main
+git checkout main
+
+# Create a branch starting from a tag to ship a hotfix
+git checkout -b hotfix/v1.0.1 v1.0.0
+```
+
+---
+
+## 4. Quick Reference Table
+
+| Command | What It Does |
+|---|---|
+| `git tag` | Lists all tags in alphabetical order. |
+| `git tag -l "v1.*"` | Lists only tags matching the pattern `v1.*`. |
+| `git tag <name>` | Creates a **lightweight** tag at `HEAD`. |
+| `git tag -a <name> -m "<msg>"` | Creates an **annotated** tag with metadata and message at `HEAD`. |
+| `git tag -a <name> <commit_id> -m "<msg>"` | Tags an older commit retroactively. |
+| `git show <name>` | Displays tag details (for annotated tags) and the tagged commit diff. |
+| `git push origin <name>` | Uploads a single tag to GitHub. |
+| `git push origin --tags` | Uploads all local tags to GitHub at once. |
+| `git tag -d <name>` | Deletes a tag locally. |
+| `git push origin --delete <name>` | Deletes a tag from GitHub. |
+| `git checkout -b <branch> <tag>` | Cuts a new editable branch starting from a tagged release. |
